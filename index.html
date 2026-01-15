@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Tracker</title>
+<style>
+body { font-family: Arial; background:#f4f6fb; padding:10px }
+.card { background:white; padding:15px; border-radius:12px; margin-bottom:10px; box-shadow:0 2px 6px #0001 }
+button { padding:10px; border:none; border-radius:8px; background:#4f46e5; color:white; width:100% }
+</style>
+</head>
+<body>
+
+<h2>📘 Study Tracker</h2>
+
+<div class="card">Points: <span id="points">0</span></div>
+<div class="card">Streak: <span id="streak">0</span></div>
+
+<div id="courses"></div>
+
+<button onclick="endDay()">End Day</button>
+
+<script>
+let courses = ["Thermo","Math","Graphics","Computing","Strength","Electricity","Entrepreneurship"]
+
+let points = localStorage.points || 0
+let streak = localStorage.streak || 0
+let done = JSON.parse(localStorage.done || "{}")
+
+function draw(){
+  document.getElementById("points").innerText = points
+  document.getElementById("streak").innerText = streak
+  let html=""
+  courses.forEach(c=>{
+    html += `<div class='card'>
+      ${c} 
+      <button onclick="toggle('${c}')">
+        ${done[c] ? "Done" : "Mark"}
+      </button>
+    </div>`
+  })
+  document.getElementById("courses").innerHTML = html
+}
+
+function toggle(c){
+  done[c]=!done[c]
+  points += done[c]?10:-10
+  save()
+}
+
+function endDay(){
+  let count = Object.values(done).filter(x=>x).length
+  if(count>=2){ streak++; points+=5 } else { streak=0 }
+  done={}
+  save()
+}
+
+function save(){
+  localStorage.points=points
+  localStorage.streak=streak
+  localStorage.done=JSON.stringify(done)
+  draw()
+}
+
+draw()
+</script>
+
+</body>
+</html>
